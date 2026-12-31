@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#07131f">
+  <title>CyberShield Lite</title>
+  <style>
+    :root {
+      --bg: #07131f;
+      --surface: #0d2032;
+      --surface-2: #112a40;
+      --text: #edf7ff;
+      --muted: #a9bdd0;
+      --primary: #20d6b2;
+      --primary-strong: #09ad91;
+      --danger: #ff7a7a;
+      --warning: #ffc857;
+      --border: rgba(154, 196, 220, 0.16);
+      --shadow: 0 18px 45px rgba(0, 0, 0, 0.22);
+    }
+
+    body.light {
+      --bg: #edf5f8;
+      --surface: #ffffff;
+      --surface-2: #eef6f8;
+      --text: #17283a;
+      --muted: #607386;
+      --primary: #087f69;
+      --primary-strong: #076653;
+      --border: rgba(31, 78, 103, 0.15);
+      --shadow: 0 18px 45px rgba(47, 78, 92, 0.12);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at top right, rgba(32, 214, 178, 0.10), transparent 24rem),
+        var(--bg);
+      color: var(--text);
+      font-family: Inter, "Segoe UI", Arial, sans-serif;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    button, input, textarea, select {
+      min-height: 44px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+      color: var(--text);
+      font: inherit;
+    }
+    input, textarea, select { width: 100%; padding: 11px 12px; }
+    textarea { min-height: 96px; resize: vertical; }
+    button {
+      width: auto;
+      padding: 10px 14px;
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+    button:hover { transform: translateY(-1px); }
+    button:focus-visible, input:focus-visible, textarea:focus-visible,
+    select:focus-visible, a:focus-visible, summary:focus-visible {
+      outline: 3px solid var(--primary);
+      outline-offset: 2px;
+    }
+
+    .primary-btn {
+      border: 0;
+      background: var(--primary);
+      color: #06251f;
+      font-weight: 800;
+    }
+    .secondary-btn { background: transparent; }
+
+    .app-shell {
+      display: grid;
+      grid-template-columns: 230px minmax(0, 1fr);
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      padding: 24px 18px;
+      border-right: 1px solid var(--border);
+      background: rgba(7, 19, 31, 0.76);
+      backdrop-filter: blur(16px);
+      z-index: 20;
+    }
+    body.light .sidebar { background: rgba(237, 245, 248, 0.88); }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 18px;
+      font-weight: 800;
+    }
+    .brand-mark {
+      display: grid;
+      place-items: center;
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: var(--primary);
+      color: #06251f;
+    }
+
+    .nav { display: grid; gap: 6px; }
+    .nav a {
+      display: block;
+      padding: 11px 12px;
+      border-radius: 9px;
+      color: var(--muted);
+      text-decoration: none;
+    }
+    .nav a:hover { background: var(--surface-2); color: var(--text); }
+
+    .sidebar-actions { margin-top: auto; display: grid; gap: 8px; }
+
+    main {
+      width: 100%;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 28px;
+    }
+
+    .hero {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      margin-bottom: 22px;
+      padding: 26px;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      background: linear-gradient(135deg, var(--surface), var(--surface-2));
+      box-shadow: var(--shadow);
+    }
+    .hero h1 { margin: 0 0 8px; font-size: clamp(28px, 5vw, 44px); }
+    .hero p { margin: 0; color: var(--muted); }
+    .live-clock { text-align: right; }
+    .live-clock strong { display: block; color: var(--primary); font-size: 24px; }
+
+    .status-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+    .stat {
+      padding: 16px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--surface);
+    }
+    .stat strong { display: block; font-size: 22px; }
+    .stat span { color: var(--muted); font-size: 13px; }
+
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .card {
+      min-width: 0;
+      padding: 20px;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: var(--surface);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+    }
+    .card-wide { grid-column: 1 / -1; }
+    .card h2 { margin: 0 0 14px; font-size: 19px; }
+    .card p { color: var(--muted); }
+    .field-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 8px;
+    }
+    .password-row { grid-template-columns: minmax(0, 1fr) auto; }
+    .result {
+      min-height: 24px;
+      margin: 12px 0 0;
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    .tips-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .tip {
+      padding: 12px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      color: var(--muted);
+    }
+
+    details {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-top: 8px;
+      padding: 10px 12px;
+      background: var(--surface-2);
+    }
+    summary { cursor: pointer; font-weight: 700; }
+
+    .visitor {
+      text-align: center;
+      padding: 12px;
+    }
+    .visitor strong { display: block; color: var(--primary); font-size: 42px; }
+
+    #backToTop {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 100;
+      min-height: 44px;
+      border: 0;
+      border-radius: 12px;
+      background: var(--primary);
+      color: #06251f;
+      font-weight: 800;
+    }
+
+    footer {
+      margin-top: 16px;
+      padding: 22px;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      text-align: center;
+    }
+
+    @media (max-width: 900px) {
+      .app-shell { grid-template-columns: 1fr; }
+      .sidebar {
+        position: relative;
+        height: auto;
+        flex-direction: row;
+        align-items: center;
+        border-right: 0;
+        border-bottom: 1px solid var(--border);
+        overflow-x: auto;
+      }
+      .brand { min-width: 190px; }
+      .nav { display: flex; }
+      .nav a { white-space: nowrap; }
+      .sidebar-actions { margin: 0 0 0 auto; flex-shrink: 0; }
+      main { padding: 20px; }
+    }
+
+    @media (max-width: 680px) {
+      .sidebar { align-items: flex-start; flex-direction: column; }
+      .nav { width: 100%; overflow-x: auto; }
+      .sidebar-actions { width: 100%; grid-template-columns: 1fr 1fr; }
+      .hero { align-items: flex-start; flex-direction: column; }
+      .live-clock { text-align: left; }
+      .status-strip, .dashboard-grid, .tips-grid { grid-template-columns: 1fr; }
+      .card-wide { grid-column: auto; }
+      .field-row { grid-template-columns: 1fr; }
+      #backToTop { right: 12px; bottom: 12px; max-width: calc(100vw - 24px); }
+      main { padding: 14px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand"><span class="brand-mark">🛡️</span><span>CyberShield Lite</span></div>
+      <nav class="nav" aria-label="Main navigation">
+        <a href="#dashboard">Dashboard</a>
+        <a href="#tools">Security Tools</a>
+        <a href="#learn">Learn</a>
+        <a href="#profile">Profile</a>
+      </nav>
+      <div class="sidebar-actions">
+        <button id="themeToggle" type="button" class="primary-btn" aria-label="Switch theme">🌙 Dark</button>
+        <button type="button" class="secondary-btn" onclick="document.getElementById('reportDetails').focus()">Report Issue</button>
+      </div>
+    </aside>
+
+    <main>
+      <section class="hero" id="dashboard">
+        <div>
+          <h1>Stay Alert. Stay Secure.</h1>
+          <p>Your personal cyber safety dashboard for safer browsing.</p>
+        </div>
+        <div class="live-clock">
+          <span>Local time</span>
+          <strong id="clock">--:--:--</strong>
+        </div>
+      </section>
+
+      <section class="status-strip" aria-label="Security overview">
+        <div class="stat"><strong id="featureCount">8+</strong><span>Safety features</span></div>
+        <div class="stat"><strong>HTTPS</strong><span>Safe browsing check</span></div>
+        <div class="stat"><strong id="safetyScoreMini">0/100</strong><span>Awareness score</span></div>
+        <div class="stat"><strong id="visitorCount">1</strong><span>Local visits</span></div>
+      </section>
+
+      <section class="dashboard-grid" id="tools">
+        <article class="card">
+          <h2>🔑 Password Strength</h2>
+          <div class="field-row password-row">
+            <input type="password" id="password" placeholder="Enter a strong password">
+            <button type="button" onclick="togglePassword('password', this)">Show</button>
+          </div>
+          <button class="primary-btn" type="button" onclick="checkPassword()" style="margin-top:8px">Check Password</button>
+          <p class="result" id="passwordResult" role="status"></p>
+        </article>
+
+        <article class="card">
+          <h2>🌐 Phishing URL Check</h2>
+          <div class="field-row">
+            <input type="text" id="url" placeholder="https://example.com">
+            <button class="primary-btn" type="button" onclick="checkURL()">Check</button>
+          </div>
+          <p class="result" id="urlResult" role="status"></p>
+        </article>
+
+        <article class="card">
+          <h2>🔍 Scam Message Check</h2>
+          <textarea id="scamText" placeholder="Paste a suspicious message"></textarea>
+          <button class="primary-btn" type="button" onclick="checkScam()" style="margin-top:8px">Analyze Message</button>
+          <p class="result" id="scamResult" role="status"></p>
+        </article>
+
+        <article class="card">
+          <h2>🎲 Password Generator</h2>
+          <p>Create a secure 16-character demo password.</p>
+          <button class="primary-btn" type="button" onclick="generatePassword()">Generate Password</button>
+          <p class="result" id="generated"></p>
+        </article>
+
+        <article class="card">
+          <h2>🤖 Cyber Help Bot</h2>
+          <div class="field-row">
+            <input type="text" id="userQuestion" placeholder="Ask about OTP, password or phishing">
+            <button type="button" onclick="askBot()">Ask</button>
+          </div>
+          <p class="result" id="botAnswer" role="status"></p>
+        </article>
+
+        <article class="card">
+          <h2>🔐 Demo Login</h2>
+          <p>This is a local demo only; credentials are not sent or saved.</p>
+          <input type="text" id="loginUser" placeholder="Username" autocomplete="username">
+          <div class="field-row password-row" style="margin-top:8px">
+            <input type="password" id="loginPass" placeholder="Password" autocomplete="current-password">
+            <button type="button" onclick="togglePassword('loginPass', this)">Show</button>
+          </div>
+          <button class="primary-btn" type="button" onclick="demoLogin()" style="margin-top:8px">Login</button>
+          <p class="result" id="loginResult" role="status"></p>
+        </article>
+
+        <article class="card">
+          <h2>🔑 Password Reset Demo</h2>
+          <p>Checks a new password locally; it is never stored.</p>
+          <input type="password" id="newPassword" placeholder="New password (12+ characters)" autocomplete="new-password">
+          <button class="primary-btn" type="button" onclick="resetPasswordDemo()" style="margin-top:8px">Check Password</button>
+          <p class="result" id="resetResult" role="status"></p>
+        </article>
+
+        <article class="card">
+          <h2>🧭 Website Information</h2>
+          <div class="field-row">
+            <input type="text" id="site" placeholder="Enter a website address">
+            <button class="primary-btn" type="button" onclick="checkSite()">Check</button>
+          </div>
+          <p class="result" id="siteResult" role="status"></p>
+        </article>
+
+        <article class="card">
+          <h2>🚨 Security Alert</h2>
+          <p>Quick reminder to pause and verify before sharing information.</p>
+          <button class="primary-btn" type="button" onclick="showSecurityAlert()">Show Safety Alert</button>
+          <p class="result" id="alertResult" role="status"></p>
+        </article>
+
+        <article class="card">
+          <h2>🔔 Cyber Notifications</h2>
+          <button type="button" onclick="showNotification()">Show Notification</button>
+          <p class="result" id="notificationResult" role="status"></p>
+        </article>
+
+        <article class="card">
+          <h2>💡 Daily Cyber Safety Tip</h2>
+          <p id="dailyTip">Click below to get a safety tip.</p>
+          <button class="primary-btn" type="button" onclick="newTip()">Get a New Tip</button>
+        </article>
+
+        <article class="card">
+          <h2>🔎 Search Safety Tips</h2>
+          <div class="field-row">
+            <input type="search" id="searchTip" placeholder="Search password, OTP, links...">
+            <button type="button" onclick="searchTips()">Search</button>
+          </div>
+          <p class="result" id="searchResult" role="status"></p>
+        </article>
+
+        <article class="card">
+          <h2>📱 QR Code Safety</h2>
+          <ul>
+            <li>Check who provided the QR code.</li>
+            <li>Verify the destination address.</li>
+            <li>Never enter an OTP or PIN after scanning.</li>
+          </ul>
+          <button class="primary-btn" type="button" onclick="showQRReminder()">Safety Reminder</button>
+          <p class="result" id="qrResult" role="status"></p>
+        </article>
+
+        <article class="card">
+          <h2>🛡️ Security Dashboard</h2>
+          <p>Password: use a unique password</p>
+          <p>Websites: verify the domain and sender</p>
+          <p>Accounts: enable two-factor authentication</p>
+          <button type="button" onclick="showSecuritySummary()">View Summary</button>
+          <p class="result" id="summaryResult" role="status"></p>
+        </article>
+
+        <article class="card">
+          <h2>📈 Website Statistics</h2>
+          <p>Count of interactive tools on this page.</p>
+          <button type="button" onclick="countFeatures()">Show Feature Count</button>
+          <p class="result" id="featureCountResult" role="status"></p>
+        </article>
+
+        <article class="card">
+          <h2>🧹 Clear Demo Data</h2>
+          <p>Clears the saved demo profile and visit count on this browser only.</p>
+          <button type="button" onclick="clearDemoData()">Clear Demo Data</button>
+          <p class="result" id="clearResult" role="status"></p>
+        </article>
+
+        <article class="card card-wide">
+          <h2>🔒 Privacy Policy</h2>
+          <p>This demo runs in your browser. The profile and visit counter use local storage; passwords and reports are not uploaded or saved.</p>
+          <p>Never enter real passwords, payment details, or private information into a demo tool.</p>
+        </article>
+
+        <article class="card">
+          <h2>📊 Cyber Safety Score</h2>
+          <p>Choose habits you already follow:</p>
+          <label><input type="checkbox" style="width:auto;min-height:auto" value="20"> Use unique passwords</label><br>
+          <label><input type="checkbox" style="width:auto;min-height:auto" value="20"> Enable two-factor authentication</label><br>
+          <label><input type="checkbox" style="width:auto;min-height:auto" value="20"> Verify suspicious links</label><br>
+          <label><input type="checkbox" style="width:auto;min-height:auto" value="20"> Update software regularly</label><br>
+          <label><input type="checkbox" style="width:auto;min-height:auto" value="20"> Protect personal information</label>
+          <button class="primary-btn" type="button" onclick="calculateScore()" style="margin-top:12px">Calculate Score</button>
+          <p class="result" id="scoreResult" role="status">0 / 100</p>
+        </article>
+
+        <article class="card card-wide" id="learn">
+          <h2>🛡️ Cyber Safety Learning</h2>
+          <div class="tips-grid">
+            <div class="tip">🔐 Use a long, unique password for every account.</div>
+            <div class="tip">🚫 Never share an OTP or payment PIN.</div>
+            <div class="tip">🔗 Verify links independently before opening.</div>
+            <div class="tip">📱 Install apps only from trusted stores.</div>
+          </div>
+        </article>
+
+        <article class="card">
+          <h2>❓ Cyber Safety Quiz</h2>
+          <p>Should you share your OTP with anyone?</p>
+          <button class="primary-btn" type="button" onclick="quizAnswer(false)">Yes</button>
+          <button type="button" onclick="quizAnswer(true)">No</button>
+          <p class="result" id="quizResult" role="status"></p>
+        </article>
+
+        <article class="card">
+          <h2>🚨 Report Suspicious Activity</h2>
+          <select id="reportType">
+            <option value="">Select issue</option>
+            <option>Phishing Message</option>
+            <option>Fake Website</option>
+            <option>Online Scam</option>
+            <option>Suspicious Email</option>
+          </select>
+          <textarea id="reportDetails" placeholder="Describe the issue" style="margin-top:8px"></textarea>
+          <button class="primary-btn" type="button" onclick="submitReport()" style="margin-top:8px">Prepare Report</button>
+          <p class="result" id="reportResult" role="status"></p>
+        </article>
+
+        <article class="card" id="profile">
+          <h2>👤 User Profile</h2>
+          <input type="text" id="username" placeholder="Enter your name" autocomplete="name">
+          <button class="primary-btn" type="button" onclick="saveUser()" style="margin-top:8px">Save Profile</button>
+          <p class="result" id="profileResult" role="status"></p>
+        </article>
+
+        <article class="card">
+          <h2>⭐ Feedback & Rating</h2>
+          <select id="rating">
+            <option value="5">⭐⭐⭐⭐⭐ Excellent</option>
+            <option value="4">⭐⭐⭐⭐ Good</option>
+            <option value="3">⭐⭐⭐ Average</option>
+            <option value="2">⭐⭐ Poor</option>
+            <option value="1">⭐ Needs Improvement</option>
+          </select>
+          <textarea id="feedback" placeholder="Write your feedback" style="margin-top:8px"></textarea>
+          <button class="primary-btn" type="button" onclick="submitFeedback()" style="margin-top:8px">Submit</button>
+          <p class="result" id="feedbackResult" role="status"></p>
+        </article>
+
+        <article class="card card-wide">
+          <h2>❓ Frequently Asked Questions</h2>
+          <details>
+            <summary>What is CyberShield Lite?</summary>
+            <p>A browser-based cyber safety awareness and utility dashboard.</p>
+          </details>
+          <details>
+            <summary>How can I protect my password?</summary>
+            <p>Use a long, unique password and enable two-factor authentication.</p>
+          </details>
+          <details>
+            <summary>What should I do after receiving a suspicious link?</summary>
+            <p>Do not click it; verify the sender and website independently.</p>
+          </details>
+        </article>
+      </section>
+
+      <footer>
+        <strong>CyberShield Lite</strong><br>
+        Learn • Protect • Stay Safe<br>
+        Published by Cyber Security S. Deepa<br>
+        Owner: Deepa
+      </footer>
+    </main>
+  </div>
+
+  <button id="backToTop" type="button" onclick="window.scrollTo({top:0,behavior:'smooth'})">⬆ Top</button>
+
+  <script>
+    const themeToggle = document.getElementById("themeToggle");
+
+    function applyTheme(theme) {
+      document.body.classList.toggle("light", theme === "light");
+      themeToggle.textContent = theme === "light" ? "🌙 Dark" : "☀️ Light";
+      themeToggle.setAttribute("aria-label", theme === "light" ? "Switch to dark theme" : "Switch to light theme");
+      localStorage.setItem("cyberTheme", theme);
+    }
+
+    themeToggle.addEventListener("click", () => {
+      applyTheme(document.body.classList.contains("light") ? "dark" : "light");
+    });
+
+    applyTheme(localStorage.getItem("cyberTheme") || "dark");
+
+    function updateClock() {
+      document.getElementById("clock").textContent = new Date().toLocaleTimeString();
+    }
+    updateClock();
+    setInterval(updateClock, 1000);
+
+    let visits = Number(localStorage.getItem("cyberVisits") || 0) + 1;
+    localStorage.setItem("cyberVisits", visits);
+    document.getElementById("visitorCount").textContent = visits;
+
+    function togglePassword(id, button) {
+      const input = document.getElementById(id);
+      const visible = input.type === "text";
+      input.type = visible ? "password" : "text";
+      button.textContent = visible ? "Show" : "Hide";
+    }
+
+    function checkPassword() {
+      const value = document.getElementById("password").value;
+      const strong = value.length >= 12 &&
+        /[A-Z]/.test(value) && /[a-z]/.test(value) &&
+        /[0-9]/.test(value) && /[^A-Za-z0-9]/.test(value);
+      document.getElementById("passwordResult").textContent =
+        strong ? "Strong password" : "Use 12+ characters with uppercase, lowercase, number and symbol.";
+    }
+
+    function checkURL() {
+      const input = document.getElementById("url").value.trim();
+      const result = document.getElementById("urlResult");
+      if (!input) {
+        result.textContent = "Enter a website URL.";
+        return;
+      }
+      try {
+        const url = new URL(input.includes("://") ? input : "https://" + input);
+        result.textContent =
+          "Domain: " + url.hostname + " • " +
+          (url.protocol === "https:" ? "HTTPS detected" : "HTTP detected") +
+          " • HTTPS alone does not prove safety.";
+      } catch {
+        result.textContent = "Please enter a valid website address.";
+      }
+    }
+
+    function checkScam() {
+      const message = document.getElementById("scamText").value.toLowerCase();
+      const words = ["otp", "urgent", "prize", "winner", "password", "bank", "payment"];
+      const found = words.filter(word => message.includes(word));
+      document.getElementById("scamResult").textContent =
+        found.length ? "Warning: suspicious keywords: " + found.join(", ") :
+        "No common warning words found. Still verify the sender.";
+    }
+
+    function generatePassword() {
+      const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*";
+      let password = "";
+      const limit = Math.floor(256 / chars.length) * chars.length;
+      for (let i = 0; i < 16; i++) {
+        let value;
+        do {
+          const randomByte = new Uint8Array(1);
+          window.crypto.getRandomValues(randomByte);
+          value = randomByte[0];
+        } while (value >= limit);
+        password += chars[value % chars.length];
+      }
+      document.getElementById("generated").textContent = password;
+    }
+
+    function askBot() {
+      const question = document.getElementById("userQuestion").value.toLowerCase();
+      let answer = "Please ask about password, OTP, phishing or safe browsing.";
+      if (question.includes("password")) answer = "Use a unique password of at least 12 characters.";
+      if (question.includes("otp")) answer = "Never share your OTP with anyone.";
+      if (question.includes("phishing")) answer = "Avoid suspicious links and verify the sender independently.";
+      document.getElementById("botAnswer").textContent = answer;
+    }
+
+    function demoLogin() {
+      const username = document.getElementById("loginUser").value.trim();
+      const password = document.getElementById("loginPass").value;
+      const result = document.getElementById("loginResult");
+      if (username.length < 3 || password.length < 8) {
+        result.textContent = "Enter a username (3+ characters) and password (8+ characters).";
+        return;
+      }
+      result.textContent = "Demo login successful for " + username + ". No credentials were saved.";
+    }
+
+    function resetPasswordDemo() {
+      const password = document.getElementById("newPassword").value;
+      document.getElementById("resetResult").textContent =
+        password.length >= 12 ?
+        "Password meets the minimum length. It was not saved." :
+        "Use at least 12 characters. This demo will not save it.";
+    }
+
+    function checkSite() {
+      const input = document.getElementById("site").value.trim();
+      const result = document.getElementById("siteResult");
+      if (!input) {
+        result.textContent = "Enter a website address.";
+        return;
+      }
+      try {
+        const url = new URL(input.includes("://") ? input : "https://" + input);
+        if (!["http:", "https:"].includes(url.protocol) || !url.hostname.includes(".")) {
+          throw new Error("Invalid website address");
+        }
+        result.textContent =
+          "Domain: " + url.hostname + " • " +
+          (url.protocol === "https:" ? "HTTPS enabled" : "HTTP only") +
+          " • This does not verify whether the site is trustworthy.";
+      } catch {
+        result.textContent = "Please enter a valid website address.";
+      }
+    }
+
+    function showSecurityAlert() {
+      document.getElementById("alertResult").textContent =
+        "⚠️ Never share an OTP, password, or payment PIN. Verify links before opening.";
+    }
+
+    function showNotification() {
+      document.getElementById("notificationResult").textContent =
+        "🛡️ Safety reminder: pause and verify unexpected requests.";
+    }
+
+    function newTip() {
+      const tips = [
+        "Never share your OTP, even with someone claiming to be support.",
+        "Use a unique password for every account.",
+        "Check the full website address before signing in.",
+        "Keep your device and apps up to date.",
+        "Verify unexpected payment requests using another channel."
+      ];
+      const index = Math.floor(Math.random() * tips.length);
+      document.getElementById("dailyTip").textContent = tips[index];
+    }
+
+    function searchTips() {
+      const query = document.getElementById("searchTip").value.trim().toLowerCase();
+      const tips = [
+        "Use a long and unique password.",
+        "Never share an OTP or payment PIN.",
+        "Verify suspicious links before opening.",
+        "Enable two-factor authentication.",
+        "Keep your software up to date."
+      ];
+      const matches = tips.filter(tip => tip.toLowerCase().includes(query));
+      document.getElementById("searchResult").textContent =
+        !query ? "Enter a word to search the safety tips." :
+        matches.length ? matches.join(" ") : "No matching safety tips found.";
+    }
+
+    function showQRReminder() {
+      document.getElementById("qrResult").textContent =
+        "Check the destination before opening; never enter an OTP or PIN from a QR link.";
+    }
+
+    function showSecuritySummary() {
+      document.getElementById("summaryResult").textContent =
+        "Protect accounts with unique passwords and 2FA; verify websites and report suspicious activity through official channels.";
+    }
+
+    function countFeatures() {
+      const count = document.querySelectorAll(".dashboard-grid > .card").length;
+      document.getElementById("featureCount").textContent = count + "+";
+      document.getElementById("featureCountResult").textContent =
+        count + " dashboard tools and information sections are available.";
+    }
+
+    function clearDemoData() {
+      if (!window.confirm("Clear the saved demo profile and visit count on this browser?")) {
+        return;
+      }
+      localStorage.removeItem("cyberUser");
+      localStorage.removeItem("cyberVisits");
+      localStorage.removeItem("visits");
+      document.getElementById("username").value = "";
+      document.getElementById("profileResult").textContent = "";
+      document.getElementById("visitorCount").textContent = "0";
+      document.getElementById("clearResult").textContent = "Demo profile and visit count cleared.";
+    }
+
+    function calculateScore() {
+      let score = 0;
+      document.querySelectorAll('.card input[type="checkbox"]:checked').forEach(check => {
+        score += Number(check.value);
+      });
+      document.getElementById("scoreResult").textContent = score + " / 100";
+      document.getElementById("safetyScoreMini").textContent = score + "/100";
+    }
+
+    function quizAnswer(correct) {
+      document.getElementById("quizResult").textContent =
+        correct ? "✅ Correct! Never share your OTP." : "❌ Wrong! Keep your OTP private.";
+    }
+
+    function submitReport() {
+      const type = document.getElementById("reportType").value;
+      const details = document.getElementById("reportDetails").value.trim();
+      document.getElementById("reportResult").textContent =
+        type && details ?
+        "Report prepared. Submit it through your official cybercrime portal." :
+        "Select an issue type and describe the problem.";
+    }
+
+    function saveUser() {
+      const name = document.getElementById("username").value.trim();
+      if (!name) {
+        document.getElementById("profileResult").textContent = "Enter a name.";
+        return;
+      }
+      localStorage.setItem("cyberUser", name);
+      document.getElementById("profileResult").textContent = "Profile saved, " + name + ".";
+    }
+
+    function submitFeedback() {
+      const feedback = document.getElementById("feedback").value.trim();
+      const rating = document.getElementById("rating").value;
+      document.getElementById("feedbackResult").textContent =
+        feedback ? "Thank you! Rating: " + rating + "/5" : "Write some feedback before submitting.";
+    }
+
+    const savedUser = localStorage.getItem("cyberUser");
+    if (savedUser) {
+      document.getElementById("username").value = savedUser;
+      document.getElementById("profileResult").textContent = "Welcome back, " + savedUser + ".";
+    }
+  </script>
+</body>
+</html>
